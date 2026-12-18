@@ -11,9 +11,6 @@ os_name=$(uname)
 ###############################################
 # ZSH
 ###############################################
-# Disable ZSH update prompt
-export DISABLE_UPDATE_PROMPT=true
-
 # History
 export HISTSIZE=1000000000
 export SAVEHIST=$HISTSIZE
