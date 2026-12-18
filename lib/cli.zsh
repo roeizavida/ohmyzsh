@@ -190,14 +190,64 @@ function _omz::diagnose {
     codeset="$(locale charmap 2>/dev/null)"
   fi
 
+  local ret=0
+
   if [[ "${codeset:l}" = (utf-8|utf8) ]]; then
     _omz::log info "locale charmap is UTF-8"
   else
     _omz::log warn "your locale is not UTF-8 (charmap: ${codeset:-unknown})"
     _omz::log info "non-UTF-8 locales may cause glitches in completions and international characters"
     _omz::log info "consider setting a UTF-8 locale, e.g.: export LANG=C.UTF-8"
+    ret=1
+  fi
+
+  _omz::diagnose::plugins || ret=1
+  return $ret
+}
+
+function _omz::diagnose::plugins {
+  # Validate the plugins array: flag entries with no matching plugin folder,
+  # and suggest the closest plugin name (up to 2 typos) for each one.
+  setopt localoptions extendedglob
+
+  local plugin base distance candidate suggestion found=0
+  local -a missing
+  for plugin ($plugins); do
+    if is_plugin "$ZSH_CUSTOM" "$plugin" || is_plugin "$ZSH" "$plugin"; then
+      (( ++found ))
+      continue
+    fi
+    missing+=("$plugin")
+  done
+
+  for plugin ($missing); do
+    suggestion=
+    # Check both roots at each distance, with custom plugins first for ties.
+    for distance in 1 2; do
+      for base in "$ZSH_CUSTOM" "$ZSH"; do
+        for candidate in \
+          "$base"/plugins/(#a$distance)${(b)plugin}(#qN-/); do
+          if is_plugin "$base" "${candidate:t}"; then
+            suggestion=${candidate:t}
+            break 3
+          fi
+        done
+      done
+    done
+    if [[ -n "$suggestion" ]]; then
+      _omz::log warn "plugin '$plugin' not found (did you mean '$suggestion'?)" \
+        omz::diagnose
+    else
+      _omz::log warn "plugin '$plugin' not found" omz::diagnose
+    fi
+  done
+
+  if (( $#missing )); then
+    _omz::log info "$found of ${#plugins} plugins found" omz::diagnose
     return 1
   fi
+  (( $#plugins )) && _omz::log info "all ${#plugins} plugins found" omz::diagnose
+  return 0
 }
 
 function _omz::help {
@@ -295,17 +345,23 @@ function _omz::plugin::disable {
   fi
 
   # Remove plugins substitution awk script
+  # A match consumes the whitespace around the plugin, so adjacent plugins
+  # can't match in the same pass: repeat until the line stops changing.
   local awk_subst_plugins="\
-  gsub(/[ \t]+(${(j:|:)dis_plugins})[ \t]+/, \" \") # with spaces before or after
-  gsub(/[ \t]+(${(j:|:)dis_plugins})$/, \"\")       # with spaces before and EOL
-  gsub(/^(${(j:|:)dis_plugins})[ \t]+/, \"\")       # with BOL and spaces after
+  do {
+    prev = \$0
 
-  gsub(/\((${(j:|:)dis_plugins})[ \t]+/, \"(\")     # with parenthesis before and spaces after
-  gsub(/[ \t]+(${(j:|:)dis_plugins})\)/, \")\")     # with spaces before or parenthesis after
-  gsub(/\((${(j:|:)dis_plugins})\)/, \"()\")        # with only parentheses
+    gsub(/[ \t]+(${(j:|:)dis_plugins})[ \t]+/, \" \") # with spaces before or after
+    gsub(/[ \t]+(${(j:|:)dis_plugins})$/, \"\")       # with spaces before and EOL
+    gsub(/^(${(j:|:)dis_plugins})[ \t]+/, \"\")       # with BOL and spaces after
 
-  gsub(/^(${(j:|:)dis_plugins})\)/, \")\")          # with BOL and closing parenthesis
-  gsub(/\((${(j:|:)dis_plugins})$/, \"(\")          # with opening parenthesis and EOL
+    gsub(/\((${(j:|:)dis_plugins})[ \t]+/, \"(\")     # with parenthesis before and spaces after
+    gsub(/[ \t]+(${(j:|:)dis_plugins})\)/, \")\")     # with spaces before or parenthesis after
+    gsub(/\((${(j:|:)dis_plugins})\)/, \"()\")        # with only parentheses
+
+    gsub(/^(${(j:|:)dis_plugins})\)/, \")\")          # with BOL and closing parenthesis
+    gsub(/\((${(j:|:)dis_plugins})$/, \"(\")          # with opening parenthesis and EOL
+  } while (\$0 != prev)
 "
 
   # Disable plugins awk script
@@ -773,10 +829,10 @@ function _omz::pr::test {
 
 function _omz::shop {
   local shop_url="https://commitgoods.com/collections/oh-my-zsh"
-  
+
   _omz::log info "Opening Oh My Zsh shop in your browser..."
   _omz::log info "$shop_url"
-  
+
   open_command "$shop_url"
 }
 

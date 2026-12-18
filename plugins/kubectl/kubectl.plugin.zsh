@@ -64,7 +64,7 @@ alias kapk='kubectl apply -k'
 # Drop into an interactive terminal on a container
 alias keti='kubectl exec -t -i'
 
-# Manage configuration quickly to switch contexts between local, dev ad staging.
+# Manage configuration quickly to switch contexts between local, dev and staging.
 alias kcuc='kubectl config use-context'
 alias kcsc='kubectl config set-context'
 alias kcdc='kubectl config delete-context'
@@ -89,6 +89,8 @@ alias koy='kubectl -o yaml'
 alias kdelk='kubectl delete -k'
 alias kge='kubectl get events --sort-by=".lastTimestamp"'
 alias kgew='kubectl get events --sort-by=".lastTimestamp" --watch'
+alias kg='kubectl get'
+alias kd='kubectl describe'
 
 # Pod management.
 alias kgp='kubectl get pod'
@@ -133,6 +135,7 @@ alias kens='kubectl edit namespace'
 alias kdns='kubectl describe namespace'
 alias kdelns='kubectl delete namespace'
 alias kcn='kubectl config set-context --current --namespace'
+alias kcgetns="kubectl config view --minify -o 'jsonpath={.contexts[0].context.namespace}'"
 
 # ConfigMap management
 alias kgcm='kubectl get configmap'
@@ -148,6 +151,7 @@ alias kgseca='kubectl get secret --all-namespaces'
 alias kesec='kubectl edit secret'
 alias kdsec='kubectl describe secret'
 alias kdelsec='kubectl delete secret'
+alias kdecsec='kubectl get secret -o go-template='\''{{range $k,$v := .data}}{{"### "}}{{$k}}{{"\n"}}{{$v|base64decode}}{{"\n\n"}}{{end}}'\'''
 
 # Deployment management.
 alias kgd='kubectl get deployment'
@@ -219,6 +223,7 @@ alias kgno='kubectl get nodes'
 alias kgnowide='kubectl get nodes -o wide'
 alias kgnow='kubectl get nodes --watch'
 alias kgnosl='kubectl get nodes --show-labels'
+alias kgnow='kubectl get nodes --watch'
 alias keno='kubectl edit node'
 alias kdno='kubectl describe node'
 alias kdelno='kubectl delete node'
@@ -245,6 +250,11 @@ alias kdelpvc='kubectl delete pvc'
 # PV management.
 alias kgpv='kubectl get pv'
 alias kgpva='kubectl get pv --all-namespaces'
+
+# Endpoints management.
+alias kgep='kubectl get endpoints'
+alias kgepa='kubectl get endpoints --all-namespaces'
+alias kdep='kubectl describe endpoints'
 
 # Service account management.
 alias kdsa="kubectl describe serviceaccount"

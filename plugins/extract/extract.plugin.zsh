@@ -88,7 +88,7 @@ EOF
         tar --xz --help &> /dev/null \
         && tar --xz -xvf "$full_path" \
         || xzcat "$full_path" | tar xvf - } ;;
-      (*.tar.zma|*.tlz)
+      (*.tar.lzma|*.tar.zma|*.tlz)
         tar --lzma --help &> /dev/null \
         && tar --lzma -xvf "$full_path" \
         || lzcat "$full_path" | tar xvf - ;;
@@ -97,6 +97,11 @@ EOF
         && tar --zstd -xvf "$full_path" \
         || zstdcat "$full_path" | tar xvf - ;;
       (*.tar) tar xvf "$full_path" ;;
+      # `tar cf - dir | compress > dir.tar.Z`: the plain `.Z` arm below only decompresses the
+      # stream back to `dir.tar`, so the combined form has to untar it in one step. `.taz` is the
+      # historic name for the same file, next to `.tgz`/`.tbz`/`.tlz`/`.txz`/`.tzst`. Matching is
+      # on the lowercased name, so `.tar.Z` lands here too.
+      (*.tar.z|*.taz) uncompress -c "$full_path" | tar xvf - ;;
       (*.tar.lz) (( $+commands[lzip] )) && tar xvf "$full_path" ;;
       (*.tar.lz4) lz4 -c -d "$full_path" | tar xvf - ;;
       (*.tar.lrz) (( $+commands[lrzuntar] )) && lrzuntar "$full_path" ;;
@@ -106,7 +111,7 @@ EOF
         || bunzip2 -c "$full_path" > "${file:t:r}" ;;
       (*.xz) xzcat "$full_path" > "${file:t:r}" ;;
       (*.lrz) (( $+commands[lrunzip] )) && lrunzip "$full_path" ;;
-      (*.lz4) lz4 -d "$full_path" ;;
+      (*.lz4) lz4 -c -d "$full_path" > "${file:t:r}" ;;
       (*.lzma) unlzma -c "$full_path" > "${file:t:r}" ;;
       (*.z) uncompress -c "$full_path" > "${file:t:r}" ;;
       (*.zip|*.war|*.jar|*.ear|*.sublime-package|*.ipa|*.ipsw|*.xpi|*.apk|*.aar|*.whl|*.vsix|*.crx|*.pk3|*.pk4) unzip "$full_path" ;;
@@ -173,7 +178,7 @@ EOF
       (*.cab|*.exe) cabextract "$full_path" ;;
       (*.cpio|*.obscpio) cpio -idmvF "$full_path" ;;
       (*.zpaq) zpaq x "$full_path" ;;
-      (*.zlib) zlib-flate -uncompress < "$full_path" > "${file:r}" ;;
+      (*.zlib) zlib-flate -uncompress < "$full_path" > "${file:t:r}" ;;
       (*)
         echo "extract: '$file' cannot be extracted" >&2
         success=1 ;;
