@@ -1,6 +1,3 @@
-###############################################
-# Functions
-###############################################
 function tf_prompt_info() {
   # dont show 'default' workspace in home dir
   [[ "$PWD" != ~ ]] || return
@@ -17,25 +14,8 @@ function tf_version_prompt_info() {
   echo "${ZSH_THEME_TF_VERSION_PROMPT_PREFIX-[}${terraform_version:gs/%/%%}${ZSH_THEME_TF_VERSION_PROMPT_SUFFIX-]}"
 }
 
-function tf_targets () {
-    cat $1 | grep 'resource ".*"\|data ".*"\|module ".*"' | sed -e 's/ "/./g' -e 's/"././g' -e 's/.{//g' -e 's/^resource.//g' -e 's/^/-target /g' -e 's/$/ \\/g'
-}
-
-###############################################
-# Terraform Cache
-###############################################
-export TF_PLUGIN_CACHE_DIR=~/.terraform_cache
-mkdir -p $TF_PLUGIN_CACHE_DIR
-
-###############################################
-# Aliases
-###############################################
 alias tf='terraform'
-alias tfinit='terraform init'
-alias tfinitb='terraform init -backend-config'
-alias tfv='terraform validate'
 alias tfa='terraform apply'
-alias tfav='terraform apply -var-file'
 alias tfa!='terraform apply -auto-approve'
 alias tfap='terraform apply -parallelism=1'
 alias tfapp='terraform apply tfplan'
@@ -51,29 +31,14 @@ alias tfiu='terraform init -upgrade'
 alias tfiur='terraform init -upgrade -reconfigure'
 alias tfo='terraform output'
 alias tfp='terraform plan'
-alias tfpv='terraform plan -var-file'
-alias tfdv='terraform destroy -var-file'
-alias tfi='terraform import'
-alias tfiv='terraform import -var-file'
-alias tfcv='terraform console -var-file'
-alias tftaint='terraform taint'
-alias tfuntaint='terraform untaint'
-alias tffmt='terraform fmt -recursive -diff'
-alias tfstate='terraform state'
+alias tfpo='terraform plan -out tfplan'
+alias tfv='terraform validate'
 alias tfs='terraform state'
 alias tft='terraform test'
 alias tfsh='terraform show'
-alias rmtf='rm -rf .terraform/'
 alias tfw='terraform workspace'
-alias tfws='terraform workspace select'
 alias tfwl='terraform workspace list'
-alias tfwn='terraform workspace new'
-alias tfwd='terraform workspace delete'
-
-if (( $+commands[terraform] )); then
-  autoload -U +X bashcompinit && bashcompinit
-  complete -o nospace -C terraform terraform
-fi
+alias tfws='terraform workspace select'
 
 if (( $+commands[terraform-docs] )); then
   # If the completion file doesn't exist yet, compinit hasn't registered it.

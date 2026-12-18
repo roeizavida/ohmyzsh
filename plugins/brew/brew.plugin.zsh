@@ -44,9 +44,6 @@ if [[ -d "$HOMEBREW_PREFIX/share/zsh/site-functions" ]]; then
   fpath+=("$HOMEBREW_PREFIX/share/zsh/site-functions")
 fi
 
-###############################################
-# Aliases
-###############################################
 alias ba='brew autoremove'
 alias bcfg='brew config'
 alias bci='brew info --cask'
@@ -84,15 +81,6 @@ alias bugbc='brew upgrade --greedy && brew cleanup'
 alias bup='brew upgrade'
 alias buz='brew uninstall --zap'
 
-###############################################
-# Homebrew Path
-###############################################
-PATH="${HOMEBREW_PREFIX}/bin:/usr/local/sbin:$PATH"
-###############################################
-
-###############################################
-# Functions
-###############################################
 function brews() {
   local formulae="$(brew leaves | xargs brew deps --installed --for-each)"
   local casks="$(brew list --cask 2>/dev/null)"

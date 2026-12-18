@@ -38,14 +38,6 @@ alias gov='go vet'
 alias gove='go version'
 alias gow='go work'
 
-###############################################
-# Go Path
-###############################################
-export GOPATH=~/go
-export GOBIN=$GOPATH/bin
-export PATH=$PATH:$GOBIN:/usr/local/go/bin
-###############################################
-
 ## prompt
 function go_prompt_info() {
   (( $+commands[go] )) || return
